@@ -1,0 +1,282 @@
+{
+  "info": {
+    "name": "ProdigyChat API – Task 04",
+    "description": "Complete API collection for the ProdigyChat Real-Time Chat Application.\n\nSetup:\n1. Set {{baseUrl}} to http://localhost:5000/api\n2. Register or login to get a token\n3. The token is auto-saved to {{token}} by the login/register requests\n4. All protected routes use Bearer {{token}} automatically",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl",  "value": "http://localhost:5000/api", "type": "string" },
+    { "key": "token",    "value": "",                          "type": "string" },
+    { "key": "userId",   "value": "",                          "type": "string" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health",
+            "description": "Check if the API is running"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "if (pm.response.code === 201) {",
+                "  const data = pm.response.json();",
+                "  pm.collectionVariables.set('token', data.token);",
+                "  pm.collectionVariables.set('userId', data._id);",
+                "  pm.test('Registration successful', () => pm.expect(data.token).to.be.a('string'));",
+                "}"
+              ]
+            }
+          }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test User\",\n  \"email\": \"test@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "description": "Register a new user. Token is auto-saved to collection variable."
+          }
+        },
+        {
+          "name": "Login",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "if (pm.response.code === 200) {",
+                "  const data = pm.response.json();",
+                "  pm.collectionVariables.set('token', data.token);",
+                "  pm.collectionVariables.set('userId', data._id);",
+                "  pm.test('Login successful', () => pm.expect(data.token).to.be.a('string'));",
+                "}"
+              ]
+            }
+          }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "description": "Login with email and password. Token auto-saved."
+          }
+        },
+        {
+          "name": "Login as Admin",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "if (pm.response.code === 200) {",
+                "  const data = pm.response.json();",
+                "  pm.collectionVariables.set('token', data.token);",
+                "  pm.test('Admin login', () => pm.expect(data.role).to.equal('admin'));",
+                "}"
+              ]
+            }
+          }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@prodigy.com\",\n  \"password\": \"admin123\"\n}"
+            },
+            "description": "Login as admin (seed the admin first via the seeder script)"
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me",
+            "description": "Get the currently authenticated user profile"
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/profile",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Name\",\n  \"bio\": \"Hello, I am a ProdigyChat user!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/change-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"password123\",\n  \"newPassword\": \"newpassword456\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Get All Users",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/users",
+            "description": "Get all non-blocked users (excludes current user)"
+          }
+        },
+        {
+          "name": "Search Users",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/users?search=john",
+              "query": [{ "key": "search", "value": "john" }]
+            },
+            "description": "Search users by name or email"
+          }
+        },
+        {
+          "name": "Get User by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/users/{{userId}}",
+            "description": "Get a specific user's profile. Replace {{userId}} with a real user ID."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Messages",
+      "item": [
+        {
+          "name": "Send Message",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/messages",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"receiverId\": \"REPLACE_WITH_RECEIVER_USER_ID\",\n  \"content\": \"Hello! This is a test message from Postman.\"\n}"
+            },
+            "description": "Send a text message to another user"
+          }
+        },
+        {
+          "name": "Get Chat History",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/messages/REPLACE_WITH_OTHER_USER_ID",
+            "description": "Get all messages between current user and specified user"
+          }
+        },
+        {
+          "name": "Get Chat History (Paginated)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/messages/REPLACE_WITH_OTHER_USER_ID?page=1&limit=20",
+              "query": [
+                { "key": "page",  "value": "1"  },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Unread Counts",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/messages/unread",
+            "description": "Get count of unread messages grouped by sender"
+          }
+        },
+        {
+          "name": "Mark Messages as Read",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/messages/read/REPLACE_WITH_SENDER_USER_ID",
+            "description": "Mark all messages from a specific sender as read"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Get All Users (Admin)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/users",
+            "description": "Admin only: Get all users including blocked and admins"
+          }
+        },
+        {
+          "name": "Search Users (Admin)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/admin/users?search=john",
+              "query": [{ "key": "search", "value": "john" }]
+            }
+          }
+        },
+        {
+          "name": "Get Chat Statistics",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/stats",
+            "description": "Admin only: Get dashboard statistics including totals and charts"
+          }
+        },
+        {
+          "name": "Block / Unblock User",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/admin/users/REPLACE_WITH_USER_ID/block",
+            "description": "Admin only: Toggle block status of a user"
+          }
+        },
+        {
+          "name": "Delete User",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/admin/users/REPLACE_WITH_USER_ID",
+            "description": "Admin only: Permanently delete a user and all their messages"
+          }
+        }
+      ]
+    }
+  ]
+}
